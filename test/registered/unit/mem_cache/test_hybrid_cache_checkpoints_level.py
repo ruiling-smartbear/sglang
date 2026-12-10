@@ -579,6 +579,8 @@ class _DecodeSessionDriver:
             max_context_len=max_context_len,
             mamba_cache_size=mamba_cache_size,
             hybrid_cache_checkpoints_level=level,
+            # The Rust tree reads the cap once, when the fixture builds the tree.
+            mamba_max_states_per_path=mamba_max_states_per_path,
         )
         with patch(
             "sglang.test.kits.unified_radix_cache.fixtures.get_device",
@@ -587,10 +589,6 @@ class _DecodeSessionDriver:
             self.cache, self.allocator, self.pool = build_fixture(
                 cfg, mamba_cache_chunk_size=mamba_cache_chunk_size
             )
-        if mamba_max_states_per_path is not None:
-            self.cache.components[
-                ComponentType.MAMBA
-            ].mamba_max_states_per_path = mamba_max_states_per_path
         self.storage = kv_storage_of(self.pool, self.allocator)
         self.initial_mamba_free = self.pool.mamba_allocator.available_size()
         self.initial_kv_free = self.allocator.available_size()
